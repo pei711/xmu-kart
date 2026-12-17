@@ -2,9 +2,11 @@
 
 开着卡丁车绕思明芙蓉湖漂移，或在翔安博学路上冲刺。选奶娃或奶龙，和五辆电脑控制的赛车同场比拼。
 
-**[下载单文件游戏](https://github.com/pei711/xmu-kart/raw/refs/heads/main/%E5%8E%A6%E5%9B%AD%E9%A3%9E%E8%BD%A6.html)**
+**[直接在线玩](https://pei711.github.io/xmu-kart/)**　·　**[下载离线版 HTML（约 10 MB）](https://github.com/pei711/xmu-kart/releases/latest/download/xmu-kart.html)**
 
-下载后双击「厦园飞车.html」，用支持 WebGL 2 的 Chrome 或 Edge 打开。游戏可以离线运行，无需安装。点击头像选择车手，点击左右箭头切换校区。奶娃转向更灵活，奶龙直道极速更高。
+在线版用浏览器打开就能玩。想离线玩，下载后双击 `xmu-kart.html`，用支持 WebGL 2 的 Chrome 或 Edge 打开即可。
+
+点击头像选择车手，点击左右箭头切换校区。奶娃转向更灵活，奶龙直道极速更高。
 
 | 思明校区 · 芙蓉湖环线 | 翔安校区 · 德旺长环 |
 | :---: | :---: |
@@ -31,7 +33,7 @@
 
 ## 修改与构建
 
-使用 Node.js 和 npm。首次运行 npm ci 安装依赖，然后用 npm run build 输出可独立使用的 HTML。index.html 为构建模板。npm test 在装有 Chrome 的机器上执行线路占用检测、浏览器交互和加速模拟完赛检查，测试使用临时浏览器配置，生成若干截图。test.cjs 可以单独生成更多视角截图。
+使用 Node.js 和 npm。首次运行 npm ci 安装依赖，然后运行 `npm run build`。根目录的 `index.html` 是构建模板，生成的 `厦园飞车.html` 和 `docs/index.html` 分别用于离线游玩和 GitHub Pages。发布新版时，将离线文件以 `xmu-kart.html` 的文件名附在最新的 GitHub Release 中。npm test 在装有 Chrome 的机器上执行线路占用检测、浏览器交互和加速模拟完赛检查，测试使用临时浏览器配置，生成若干截图。test.cjs 可以单独生成更多视角截图。
 
 - engine.js 与 map.json 管理坐标与路径，world.js 管理校园及光照。
 - paving.js、track.js 管理石板、标线和道具位置，race.js 管理输入、悬挂、对手和计圈。
