@@ -53,7 +53,7 @@ await p.keyboard.press('ArrowDown')
 assert.equal(await p.locator('#choose .sel').getAttribute('id'),'frog')
 await p.keyboard.press('ArrowUp')
 assert.equal(await p.locator('#choose .sel').getAttribute('id'),'kun')
-for(let [id,name,selector] of [[0,'奶娃','#frog'],[1,'奶龙','#dragon'],[2,'豆姐','#doujie'],[3,'灭霸','#thanos'],[4,'乐邦','#lebron'],[5,'坤坤','#kun']]){
+for(let [id,name,selector] of [[0,'奶娃','#frog'],[1,'奶龙','#dragon'],[2,'豆姐','#doujie'],[3,'灭建国','#thanos'],[4,'乐邦','#lebron'],[5,'坤坤','#kun']]){
  await p.locator(selector).click()
  for(let index of [0,1,2]){
  const data=await p.evaluate(([i,id])=>{

@@ -12,8 +12,8 @@
 | :---: | :---: |
 | ![奶娃驾驶薄荷绿赛车](docs/images/siming.png) | ![奶龙驾驶橘黄色赛车](docs/images/xiangan.png) |
 | 薄荷绿配奶油白，入弯转向灵活。 | 蜜橘色配暖黄，长直道极速最高。 |
-| **豆姐 · 03 · 均衡型** | **灭霸 · 08 · 重装型** |
-| ![豆姐驾驶红黑赛车](docs/images/doujie.png) | ![灭霸驾驶紫金赛车](docs/images/thanos.png) |
+| **豆姐 · 03 · 均衡型** | **灭建国 · 08 · 重装型** |
+| ![豆姐驾驶红黑赛车](docs/images/doujie.png) | ![灭建国驾驶紫金赛车](docs/images/thanos.png) |
 | 车身沿用红围巾和黑毛衣的配色，转向和极速适中。 | 深紫车身配金色装甲条，碰护栏时损失的速度较少。 |
 | **乐邦 · 23 · 爆发型** | **坤坤 · 25 · 漂移型** |
 | ![乐邦驾驶紫金球衣配色的赛车](docs/images/lebron.png) | ![坤坤驾驶银灰赛车](docs/images/kun.png) |
@@ -55,7 +55,7 @@
 - engine.js 与 map.json 管理坐标与路径，world.js 管理校园及光照，valley.js 生成思源谷山体和隧道。
 - paving.js、track.js 管理石板、标线和道具位置，race.js 管理输入、悬挂、对手和计圈。
 - drivers.js 生成奶娃和奶龙，doujie.js 根据三视图构建豆姐的脸部、偏分短发、红围巾和驾驶动作，kart.js 负责车辆与驾驶姿态。停留在选车画面可看到奶娃捧腹笑、奶龙抬手和吐舌。角色权利归相应权利人。
-- thanos.js 构建灭霸的面部、肩甲和手套。lebron.js 和 kun.js 分别生成乐邦和坤坤。character.js 提供共用曲面和着色逻辑，.rgb 文件保存参考图中的面部颜色采样。bike.js 负责自行车、电动车和踩踏动作。
+- thanos.js 构建灭建国的面部、肩甲和手套。lebron.js 和 kun.js 分别生成乐邦和坤坤。character.js 提供共用曲面和着色逻辑，.rgb 文件保存参考图中的面部颜色采样。bike.js 负责自行车、电动车和踩踏动作。
 - main.js、index.html 和 audio.js 负责游戏流程、界面、视角与声音。
 
 ## 数据和素材
