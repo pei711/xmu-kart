@@ -8,7 +8,7 @@
 
 | 思明校区 · 芙蓉湖环线 | 翔安校区 · 德旺长环 |
 | :---: | :---: |
-| ![奶娃在芙蓉湖畔的选车画面](docs/images/siming.png) | ![奶龙驶向翔安博学路的道具箱](docs/images/xiangan.png) |
+| ![奶娃在思明芙蓉湖畔捧腹大笑](docs/images/siming.png) | ![奶龙在翔安校区挥手打招呼](docs/images/xiangan.png) |
 
 ## 操作
 
@@ -35,7 +35,7 @@
 
 - engine.js 与 map.json 管理坐标与路径，world.js 管理校园及光照。
 - paving.js、track.js 管理石板、标线和道具位置，race.js 管理输入、悬挂、对手和计圈。
-- kart.js 以五张角色参考图为建模依据，代码生成简化车手与车辆。未包含参考图原件。角色权利归相应权利人。
+- drivers.js 根据五张参考图生成车手模型和表情动作，kart.js 负责车辆与驾驶姿态。停留在选车画面可看到奶娃捧腹笑、奶龙抬手和吐舌。角色权利归相应权利人。
 - main.js、index.html 和 audio.js 负责游戏流程、界面、视角与声音。
 
 ## 数据和素材

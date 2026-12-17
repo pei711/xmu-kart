@@ -19,7 +19,7 @@ function avatar(frog){
  let a=new T.Scene(),b=kart(a,frog,colors[frog?0:1])
  a.add(new T.HemisphereLight(0xfffbfe,0xeadbd7,2.4))
  let d=new T.DirectionalLight(0xfff8d9,2);d.position.set(3,5,4);a.add(d)
- let cc=new T.PerspectiveCamera(frog?26:29,1,.1,10);cc.position.set(.64,2.01,2.66);cc.lookAt(0,frog?1.82:1.78,.1)
+ let cc=new T.PerspectiveCamera(frog?22:29,1,.1,10);cc.position.set(.64,2.01,2.66);cc.lookAt(0,frog?1.96:1.804,.1)
  a.background=new T.Color(frog?0xff9771:0x77ddff)
  renderer.setSize(174,174,false);renderer.render(a,cc);$(frog?'fp':'dp').src=renderer.domElement.toDataURL()
 }
@@ -43,7 +43,8 @@ function getRecord(){
  try{best=Number(localStorage.getItem('xmu_kart_1_'+index))||0}catch{best=0}
  $('record').textContent=c.laps+' 圈　'+(best?'最佳 '+fmt(best):'六车竞速')
 }
-function choose(i){who=i;['frog','dragon'].forEach((id,j)=>{$(id).classList.toggle('sel',j===i);titles[j].root.visible=i===j})}
+let selectedAt=0
+function choose(i){selectedAt=now;who=i;['frog','dragon'].forEach((id,j)=>{$(id).classList.toggle('sel',j===i);titles[j].root.visible=i===j})}
 function mini(id,live){
  let canvas=$(id),g=canvas.getContext('2d'),w=canvas.width,h=canvas.height,r=w*.81/c.scale,x=u=>w*.5+(u-c.cx)*r,y=v=>h*.5+(v-c.cz)*r
  g.clearRect(0,0,w,h);g.lineCap='round';g.lineJoin='round'
@@ -56,11 +57,14 @@ function mini(id,live){
 }
 function menuView(){
  let v=c.at(index?9:24,index?-1:1),a=index?-.983:-1.99
- let b=titles[who],dist=portrait?7.3:5.42
+ let b=titles[who],dist=portrait?7.3:5.06
  if(!portrait&&cam.aspect<1.45)dist+=.74
  b.root.position.set(v.x,.081,v.z)
- b.root.rotation.y=a+PI-.98+.096*sin(now*.85)
- b.animate(now,.03,false,false,0,now%8>6.94)
+ let phase=(now-selectedAt)%8
+ const pose=clamp((1.21-abs(phase-5.62))/.46,0,1)
+ const wave=who?clamp((.83-abs(phase-1.28))/.42,0,1):0
+ b.root.rotation.y=a+PI-.86+.237*sin(phase*1.06)+.236*pose+.146*wave
+ b.animate(now,.03,false,false,0,pose*pose*(3-2*pose),wave*wave*(3-2*wave))
  cam.fov=portrait?52:49;cam.updateProjectionMatrix()
  let f=new V(sin(a),0,cos(a)),right=new V(-f.z,0,f.x)
  let center=b.root.position.clone().addScaledVector(right,portrait?0:-dist*cam.aspect*.158)
@@ -176,5 +180,3 @@ function frame(ms){
 }
 avatar(true);avatar(false);resize();load(0);show('loading',false);requestAnimationFrame(frame)
 if(location.hash==='#qa')window.qa={T,get env(){return courseArt},get c(){return c},get r(){return runs},get state(){return state},sim(t,k){for(let i=0;i<t*120;i++)runs.advance(1/120,k)},get info(){return renderer.info.render},tele(s){runs.me.s=s},start,home,load}
-
-
