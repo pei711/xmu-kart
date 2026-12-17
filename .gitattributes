@@ -1,5 +1,6 @@
 /厦园飞车.html -text -diff linguist-generated=true
 /docs/index.html -text -diff linguist-generated=true
+*.rgb binary
 *.hdr binary
 *.png binary
 *.jpg binary

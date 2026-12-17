@@ -1,6 +1,6 @@
 {
   "name": "xiamen-kart",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "厦园飞车",
   "scripts": {
     "build": "node build.cjs",

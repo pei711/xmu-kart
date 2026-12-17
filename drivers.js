@@ -265,7 +265,7 @@ function arm(body,frog,e,gold,detail){
  }
 }
 
-export function driver(parent,frog,detail){
+export function driver(parent,frog,detail,riding=false){
  const body=group(parent,0,.63,-.155),sides=detail?64:32
  const gold=skin(frog,'limb'),face=skin(frog,'face')
  const trunk=sculpt(body,frog?pear:torso,skin(frog,frog?'bodyface':'body'),sides)
@@ -288,7 +288,7 @@ export function driver(parent,frog,detail){
   let lid=mesh(eye,new T.TubeGeometry(new T.CatmullRomCurve3(edges),14,.009,8,false),eyelid)
   eyes.push({pupil,lid,glass,e})
   arms.push(arm(body,frog,e,gold,detail))
-  orb(body,gold,e*.315,.085,.349,.178,.19,.279)
+  if(!riding)orb(body,gold,e*.315,.085,.349,.178,.19,.279)
  }
  const pt=new V(),norm=new V(),rest=trunk.attributes.sculpt,baseNormals=trunk.attributes.normal.clone()
  function bendNeck(){

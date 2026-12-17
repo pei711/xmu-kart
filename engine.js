@@ -31,7 +31,7 @@ export function course(index){
  let raw=maps[index].path, points=[]
  for(const [x,z] of raw)if(!points.length||points.at(-1).distanceTo(new V(x,0,z))>8)points.push(new V(x,0,z))
  let path=[]
- points.forEach((p,i)=>{let a=points[(i+points.length-1)%points.length],b=points[(i+1)%points.length],r=index?31:21
+ points.forEach((p,i)=>{let a=points[(i+points.length-1)%points.length],b=points[(i+1)%points.length],r=index===1?31:21
  let from=p.clone().lerp(a,min(.48,r/a.distanceTo(p))),to=p.clone().lerp(b,min(.48,r/b.distanceTo(p)))
  for(let j=0;j<=5;j++){let t=j/5;path.push(from.clone().lerp(p,t).lerp(p.clone().lerp(to,t),t))}})
  let curve=new T.CatmullRomCurve3(path,true);curve.arcLengthDivisions=4096
@@ -40,8 +40,16 @@ export function course(index){
  for(let i=0;i<n;i++){
  let j=(i+origin)%n,p=pts[j],v=pts[(j+3)%n].clone().sub(pts[(j+n-3)%n]).normalize()
  cache.push({x:p.x,z:p.z,dx:v.x,dz:v.z})}
+ // Rounded ascent, level lakefront and a separate descent. Heights are for gameplay.
+ function elevation(s){
+  if(index!==2)return 0
+  const x=wrap(s,length)
+  let t=clamp(min((x-39)/469,(1184-x)/461),0,1)
+  return 38*t*t*(3-2*t)
+ }
+ function grade(s){return (elevation(s+1)-elevation(s-1))*.5}
  function at(s,off=0){let u=wrap(s,length)*n/length,i=Math.floor(u)%n,k=u-Math.floor(u),a=cache[i],b=cache[(i+1)%n],dx=mix(a.dx,b.dx,k),dz=mix(a.dz,b.dz,k)
- return {x:mix(a.x,b.x,k)-dz*off,z:mix(a.z,b.z,k)+dx*off,dx,dz,angle:atan2(dx,dz)}}
+ return {y:elevation(s),x:mix(a.x,b.x,k)-dz*off,z:mix(a.z,b.z,k)+dx*off,dx,dz,angle:atan2(dx,dz)}}
  function bend(s,d=9){let a=at(s-d),b=at(s+d);return atan2(a.dx*b.dz-a.dz*b.dx,a.dx*b.dx+a.dz*b.dz)/(2*d)}
- return {index,at,bend,length,pts:cache,width:index?6.6:5.6,laps:index?2:3, name:index?'翔安校区':'思明校区',title:index?'德旺长环':'芙蓉湖环线'}
+ return {index,at,bend,length,elevation,grade,pts:cache,width:[5.6,6.6,5.25][index],laps:index?2:3,name:index===1?'翔安校区':'思明校区',title:['芙蓉湖环线','德旺长环','凌云路 · 思源谷'][index]}
 }

@@ -96,9 +96,10 @@ function architecture(p,mp,index,add){
  let rich=!!name&&w>26;building(x,z,w-.9,d-.9,min(8,n)*3.55,a,R()<.36?2:0,rich?(name.includes('芙蓉')?0xd58428:red):0,name.length<9?name:'',rich)
  }
 }
+import {valley} from './valley'
 export function scenery(scene,c){
  reset()
- const {at,width:W,index:xa,length:L}=c,mp=maps[xa],p=group(scene),{add,bake}=instancer(p)
+ const {at,width:W,length:L}=c,xa=c.index===1,mp=maps[c.index],p=group(scene),{add,bake}=instancer(p)
  let sky=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{pan:{value:panorama},eve:{value:xa},zen:{value:new T.Color(xa?0x4965d1:0x0879f7)},low:{value:new T.Color(xa?0xffc88f:0xfff5d9)},mid:{value:new T.Color(xa?0xfea495:0x75dfff)}},vertexShader:'varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform sampler2D pan;uniform float eve;uniform vec3 zen,low,mid;varying vec3 dir;void main(){vec3 d=normalize(dir);float t=max(0.,d.y);vec3 col=mix(mix(low,mid,smoothstep(0.,.2,t)),zen,smoothstep(.13,.67,t));float a=dot(d,normalize(vec3(-.6,.28,.7)));col+=vec3(1.,.76,.38)*pow(max(a,0.),48.)*.45;vec2 uv=vec2(atan(d.z,d.x)*.15915494+.5,asin(d.y)*.31830989+.5);
  vec3 env=texture2D(pan,uv).rgb;env=env/(.31+env);
  env=mix(env,env*vec3(1.3,.72,.65),eve);
@@ -132,6 +133,12 @@ export function scenery(scene,c){
  }`}})
  water.rotation.x=-PI/2;water.position.y=-.072;p.add(water)
   function inLake(x,z){return mp.lake.some(poly=>{let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){let [a,b]=poly[i],[u,v]=poly[j];if((b>z)!=(v>z)&&x<(u-a)*(z-b)/(v-b)+a)inside=!inside}return inside})}
+ if(c.index===2){
+  water.position.y=36.8
+  sun.position.set(376,341,-53);sun.target.position.set(228,0,-190)
+  valley(p,c,grass,inLake)
+  return {p,dome,update(t,cam){water.material.uniforms.time.value=t;dome.position.copy(cam.position)}}
+ }
  for(let [w,pts] of mp.roads)for(let i=1;i<pts.length;i++){
  let [x,z]=pts[i-1],[u,v]=pts[i];add('box',w==2?0xdec8aa:0xa59f96,(x+u)/2,-.12,(z+v)/2,w,.16,hypot(u-x,v-z)+.5,atan2(u-x,v-z))}
  architecture(p,mp,xa,add)

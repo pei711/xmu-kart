@@ -1,14 +1,15 @@
 import {T,group,mesh,mat,orb,box,V,PI,tau,cos,sin,atan2,hypot,abs,min,max,mix,clamp,wrap} from './engine'
-import {kart} from './kart'
+import {vehicle} from './bike'
 export const items=['','闪电冲刺','泡泡护盾','追踪水球','落叶陷阱']
-export const colors=[0xf53b22,0x1375f0,0x23bd88,0xdf419b,0x7b4dfb,0xff981c]
 export const fmt=t=>[Math.floor(t/60),Math.floor(t%60),Math.floor(t*100)%100].map(x=>String(x).padStart(2,'0')).join(':').replace(/:(\d\d)$/,'.$1')
-export function race(world,c,track,who,notify,sound){
+export function race(world,c,track,who,notify,sound,mode=0){
  let p=group(world),cars=[],traps=[],shots=[],elapsed=0,count=3,ended=false
  let {at,length:L,width:W,bend,laps}=c
  function delta(x){return wrap(x+L/2,L)-L/2}
+ const grid=[who,...[0,1,2,3,4,5].filter(id=>id!==who)]
+ const [topSpeed,slide,handling]=[[29.6,.66,1.04],[31,.77,.964],[30.3,.715,1],[30.7,.76,.973],[30.1,.706,.99],[29.9,.69,1.022]][who]
  for(let i=0;i<6;i++){
- let id=[who,1-who,2,3,4,5][i],n=[4,2,0,1,3,5][i],model=kart(p,id%2==0,colors[id],[7,9,3,6,8,2][id],!i)
+ let id=grid[i],n=[4,2,0,1,3,5][i],model=vehicle(p,id,!i,mode)
  cars.push({id,i,n,model,s:-6-Math.floor(n/2)*5,d:n%2?2:-2,v:0,lateral:0,turn:0,boost:0,drift:0,spin:0,jump:0,shield:0,item:0,stun:0,inv:0,draft:0,bump:0,vib:0,body:0,spring:0,delay:.25+i*.3,pass:0,rank:0,dist:0})
  }
  let me=cars[0],prevLap=0,lastLap=0,lapTimes=[]
@@ -28,7 +29,7 @@ export function race(world,c,track,who,notify,sound){
  shots.push({s:k.s+1,d:k.d,q,target,life:6,owner:k})
  }
  if(item===4){
- let u=at(k.s-3,k.d),q=group(p,u.x,.16,u.z)
+ let u=at(k.s-3,k.d),q=group(p,u.x,u.y+.16,u.z)
  for(let j=0;j<7;j++){let a=j*tau/7;orb(q,j%2?0xff6c08:0xffbe0c,cos(a)*.4,.04,sin(a)*.4,.63,.16,.27).rotation.y=-a}
  traps.push({s:k.s-3,d:k.d,q,life:21})}
  }
@@ -46,7 +47,7 @@ export function race(world,c,track,who,notify,sound){
  for(let a of ['jump','boost','spin','inv','shield','bump'])k[a]=max(0,k[a]-dt)
  let curve=bend(s,8),next=bend(s+12,13),steer=Number(!!(key.ArrowRight||key.KeyD))-Number(!!(key.ArrowLeft||key.KeyA))
  let throttle=bot||key.ArrowUp||key.KeyW,brake=!bot&&(key.ArrowDown||key.KeyS),drift=!bot&&key.Space&&v>8&&!k.spin
- let vmax=bot?max(19,28.7-i*.52+sin(i+elapsed*.53)*1.05+clamp((me.s-s)*.023,-2,2.3)-min(abs(next)*148,9)):(who?31:29.6)
+ let vmax=bot?max(19,28.7-i*.52+sin(i+elapsed*.53)*1.05+clamp((me.s-s)*.023,-2,2.3)-min(abs(next)*148,9)):topSpeed
  if(bot){
  let target=sin(k.i*2.84+s*.016)*(W*.55)+sin(elapsed*1.8+i)*.72+clamp(next*75,-1.6,1.6)
  let pad=track.pads.find(a=>delta(a.s-s)>0&&delta(a.s-s)<41)
@@ -57,12 +58,12 @@ export function race(world,c,track,who,notify,sound){
  if(k.item&&(k.delay-=dt)<0)use(k)
  }else{
  turn=steer
- let resistance=-curve*v*v*(who?.77:.66)
- let input=steer*(drift?33:23.7)*(who?.964:1.04)
+ let resistance=-curve*v*v*slide
+ let input=steer*(drift?33:23.7)*handling*[1,1.13,1.045][mode]
  k.lateral+=(input+clamp(resistance,-33,33)-k.lateral*(drift?2.35:3.75))*dt
  k.lateral=clamp(k.lateral,-10,10)
  if(drift&&(steer||abs(curve)>.008)){
- k.drift=min(2.4,k.drift+dt*(abs(curve)>.005?1.56:.67))
+ k.drift=min(2.4,k.drift+dt*(who===5?1.18:1)*(abs(curve)>.005?1.56:.67))
  }else if(!drift&&k.drift){
  if(k.drift>=.54){boost(k,k.drift>1.44?1.51:.85);notify(k.drift>1.44?'超级漂移！':'漂移加速')}
  k.drift=0}
@@ -74,22 +75,24 @@ export function race(world,c,track,who,notify,sound){
  if(!k.spin)k.d+=k.lateral*dt*min(1,v/8)
  if(abs(k.d)>W-.4){
  k.d=Math.sign(k.d)*(W-.41);k.lateral*=-.42
- if(!k.bump){k.v*=.82;k.bump=.56;if(!bot)sound('hit')}}
+ if(!k.bump){k.v*=!bot&&who===3?.9:.82;k.bump=.56;if(!bot)sound('hit')}}
+ vmax=vmax*[1,.85,.94][mode]-c.grade(s)*[29,36,25][mode]
  if(off)vmax*=.67
  if(k.boost)vmax+=12
  if(brake||k.spin)k.v=max(0,k.v-dt*(brake?27:7))
- else if(throttle||k.boost)k.v+=clamp(vmax-k.v,-19*dt,(k.boost?32:bot?12:14)*dt)
+ else if(throttle||k.boost)k.v+=clamp(vmax-k.v,-19*dt,(k.boost?32:(bot?12:who===4?17:14)*[1,.9,1.17][mode])*dt)
  else k.v=max(0,k.v-dt*9.5)
  if(bot&&elapsed<i*.06)k.v=0
  if(!bot){
  let rough=0
- for(let e of [-1,1])for(let a of [-1,1]){
- let y=c.surface(k.s+a*.748,k.d+e*.805)
- rough+=y*.25
+ const wheels=k.model.wheels
+ for(let w of wheels)rough+=c.surface(k.s+w.position.z,k.d-w.position.x)/wheels.length
+ if(k.jump){k.spring=0;k.vib=0}
+ else{
+  k.spring+=((rough-k.body)*(mode?680:490)-k.spring*21)*dt
+  k.body+=k.spring*dt
+  k.vib=mix(k.vib,clamp(rough-k.body,-.056,.056),dt*52)
  }
- k.spring+=((rough-k.body)*380-k.spring*19)*dt
- k.body+=k.spring*dt
- k.vib=mix(k.vib,rough-k.body,dt*32)
  }
  k.s+=k.v*dt/clamp(1-curve*k.d,.85,1.16)
  for(let a of track.pads)if(abs(delta(a.s-k.s))<2.18&&abs(a.off-k.d)<1.89&&k.boost<.45){
@@ -103,7 +106,7 @@ export function race(world,c,track,who,notify,sound){
  }
  for(let a of shots){
  a.s+=dt*54;a.d=mix(a.d,a.target.d,dt*6);a.life-=dt
- let u=at(a.s,a.d);a.q.position.set(u.x,1+sin(elapsed*12)*.25,u.z)
+ let u=at(a.s,a.d);a.q.position.set(u.x,u.y+1+sin(elapsed*12)*.25,u.z)
  if(delta(a.target.s-a.s)<1.51){hit(a.target);a.life=0;if(!a.owner.i)notify('水球命中！')}}
  for(let a of traps)a.life-=dt
  for(let arr of [traps,shots])for(let j=arr.length-1;j>=0;j--)if(arr[j].life<=0)p.remove(arr.splice(j,1)[0].q)
@@ -124,16 +127,16 @@ export function race(world,c,track,who,notify,sound){
  if(!model.root.visible)continue
  for(let w of model.wheels){
  let x=w.position.x,z=w.position.z,y=c.surface(k.s+z,k.d-x)
- w.userData.road=y;h+=y*.25;left+=y*Math.sign(x)*.25;front+=y*Math.sign(z)*.25}
+ w.userData.road=y;h+=y/model.wheels.length;left+=y*Math.sign(x)/model.wheels.length;front+=y*Math.sign(z)/model.wheels.length}
  if(k.i||count>0){k.body=h;k.vib=0}
  let air=k.jump?sin(k.jump/.84*PI)*1.65:0
- if(!air)for(let a of track.pads){let d=delta(a.s-k.s);if(a.jump&&d<2.5&&d>0&&abs(k.d-a.off)<1.85)air=.43-d*.16}
- model.root.position.set(v.x,.022+k.body,v.z)
+ model.root.position.set(v.x,v.y+.022+k.body,v.z)
  model.root.rotation.y=v.angle-k.turn*(k.drift?.51:.17)-tau*k.spin/.66
- model.animate(t+k.i,k.turn,!!k.boost,k.shield,air,ended)
- model.p.rotation.z+=left*.77;model.p.rotation.x=-front*.83-(k.jump?.16*cos((.84-k.jump)/.84*PI):0)
- model.guy.body.position.y=.63+k.vib*1.6
- for(let w of model.wheels){w.position.y=.36+w.userData.road-k.body;w.rotation.x=wrap(k.s/.338,tau)}
+ model.animate(t+k.i,k.turn,!!k.boost,k.shield,air,ended,0,k.s)
+ const contact=k.jump?0:1
+ model.p.rotation.z+=left*1.33*contact;model.p.rotation.x=-Math.atan(c.grade(k.s))-front*1.43*contact-(k.jump?.16*cos((.84-k.jump)/.84*PI):0)
+ model.guy.body.position.y=model.seat+k.vib*(mode?1.98:1.53)
+ for(let w of model.wheels){w.position.y=.014+model.radius+contact*(w.userData.road-k.body-left*1.33*w.position.x-front*1.43*w.position.z);w.rotation.x=wrap(k.s/model.radius,tau)}
  }}
  return {p,me,cars,advance,place,use:()=>use(me),lapTimes,get elapsed(){return elapsed},get count(){return count},get ended(){return ended}}
 }
