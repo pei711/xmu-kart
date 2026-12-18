@@ -12,7 +12,7 @@ export function race(world,c,track,who,notify,sound,mode=0){
  const [topSpeed,slide,handling]=[[29.6,.66,1.04],[31,.77,.964],[30.3,.715,1],[30.7,.76,.973],[30.1,.706,.99],[29.9,.69,1.022]][who]
  for(let i=0;i<6;i++){
  let id=grid[i],n=[4,2,0,1,3,5][i],model=vehicle(p,id,!i,mode)
- cars.push({id,i,n,model,s:-6-Math.floor(n/2)*5,d:n%2?2:-2,v:0,lateral:0,turn:0,boost:0,drift:0,spin:0,jump:0,shield:0,item:0,stun:0,inv:0,draft:0,bump:0,road:suspension(c,model.wheels,mode,!i),delay:.25+i*.3,pass:0,rank:0,dist:0})
+ cars.push({id,i,n,model,s:-6-Math.floor(n/2)*5,d:n%2?2:-2,v:0,lateral:0,turn:0,boost:0,drift:0,spin:0,jump:0,shield:0,item:0,stun:0,inv:0,draft:0,bump:0,road:suspension(c,model.wheels,mode),delay:.25+i*.3,pass:0,rank:0,dist:0})
  }
  for(const car of cars)car.road.update(car,0)
  let me=cars[0],prevLap=0,lastLap=0,lapTimes=[]

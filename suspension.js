@@ -12,14 +12,10 @@ function spring(axis,target,frequency,damping,dt){
  axis.value+=dt*axis.speed
 }
 function axle(){return {value:0,speed:0}}
-export function suspension(c,wheels,mode,player){
+export function suspension(c,wheels,mode){
  const profile=profiles[mode],heave=axle(),pitch=axle(),roll=axle(),seat=axle(),bars=axle()
- const feedback={events:[],height:0,pitch:0,roll:0,rider:0,shake:0,steer:0,load:0,update}
- let prevS,prevD,airborne=false,clock=0
- function record(front,strength,offset){
-  if(feedback.events.length>=16)feedback.events.shift()
-  feedback.events.push({time:clock-offset,front,strength})
- }
+ const feedback={frontHit:0,rearHit:0,height:0,pitch:0,roll:0,rider:0,shake:0,steer:0,load:0,update}
+ let prevS,prevD,airborne=false
  const halfLength=abs(wheels[0].position.z)
  // A tyre still rests on a stone when its centre follows a longitudinal joint.
  function road(s,d){
@@ -27,19 +23,17 @@ export function suspension(c,wheels,mode,player){
   return max(c.surface(s,d),c.surface(s,d-w),c.surface(s,d+w))
  }
  function update(k,dt){
-  clock+=dt
   const {s,d,v}=k,ds=s-prevS
   const reset=prevS===undefined||ds<0||ds>c.joint
   const speed=min(1,v/13)
-  const events=feedback.events
   if(k.jump){
    airborne=true
-   events.length=0
+   feedback.frontHit=feedback.rearHit=0
    feedback.shake=feedback.rider=feedback.steer=feedback.load=feedback.roll=feedback.pitch=0
    prevS=s;prevD=d
    return
   }
-  let mean=0,fore=0,side=0,frontHit=0,rearHit=0,split=0,nudge=0,frontAge=0,rearAge=0
+  let mean=0,fore=0,side=0,frontHit=0,rearHit=0,split=0,nudge=0
   for(const wheel of wheels){
    const {x,z}=wheel.position,along=s+z,across=d-x
    const y=road(along,across)
@@ -54,9 +48,8 @@ export function suspension(c,wheels,mode,player){
    const before=road(edge-.082,lane),after=road(edge+.082,lane)
    const depth=(before+after)*.5-c.surface(edge,lane)
    const hit=speed*min(1.25,max(0,depth*11+abs(after-before)*9))
-   const age=(along-edge)/ds*dt
-   if(z>0){frontHit+=hit;frontAge=age}
-   else{rearHit+=hit;rearAge=age}
+   if(z>0)frontHit+=hit
+   else rearHit+=hit
    if(mode===0)split+=Math.sign(x)*hit
    if(mode===1&&z>0){
     // Cross-slope kicks the front wheel. The offset models the tyre edges.
@@ -69,17 +62,13 @@ export function suspension(c,wheels,mode,player){
   if(reset||airborne||v<.05){
    for(const a of [heave,roll,pitch,bars,seat])a.value=a.speed=0
    heave.value=mean;roll.value=side/.805;pitch.value=-fore/halfLength
-   feedback.shake=feedback.load=0;events.length=0
+   feedback.shake=feedback.load=0
    if(airborne&&speed){heave.speed=-[.8,.94,.65][mode];rearHit=.95}
    airborne=false
   }
   const hit=frontHit+rearHit
-  if(player&&hit){
-   // At high speeds both axles can clear different joints in one physics step.
-   if(frontHit&&frontAge>=rearAge)record(true,frontHit,frontAge)
-   if(rearHit)record(false,rearHit,rearAge)
-   if(frontHit&&frontAge<rearAge)record(true,frontHit,frontAge)
-  }
+  feedback.frontHit=frontHit
+  feedback.rearHit=rearHit
   feedback.load=max(feedback.load*exp(-dt*14),min(1,hit))
   if(mode===0){
    // Low travel. Opposite corners twist the chassis and feed the steering.

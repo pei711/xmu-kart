@@ -113,7 +113,7 @@ function hud(){
   const site=['凌云路','凌云山弯','思源谷水库','厦大花圃','凌云隧道','山脚回程'][[165,470,731,933,1056].filter(d=>s>d).length]
   $('site').textContent=site+' · '+Math.round(c.elevation(s))+' m '+(c.grade(s)>.016?'↑':c.grade(s)<-.016?'↓':'')
  }
- mini('map',true);motor(k.v,k.boost,k.road,mode)
+ mini('map',true);motor(k.v,k.boost,mode)
  let w=innerWidth,h=innerHeight;fx.clearRect(0,0,w,h)
  if(k.boost){
  fx.lineWidth=2;fx.strokeStyle='#fffacd99';fx.beginPath()

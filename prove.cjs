@@ -7,6 +7,14 @@ let p=await b.newPage({viewport:{width:1280,height:720},offline:true})
 let errors=[]
 p.on('pageerror',e=>errors.push(e.message))
 p.on('request',r=>{if(/^https?:/.test(r.url()))console.log('REMOTE',r.url())})
+await p.addInitScript(()=>{
+ window.roadSounds=0
+ const start=AudioBufferSourceNode.prototype.start
+ AudioBufferSourceNode.prototype.start=function(...args){
+  window.roadSounds++
+  return start.apply(this,args)
+ }
+})
 await p.goto(pathToFileURL(process.argv[2]||'厦园飞车.html')+'#qa')
 await p.locator('#help').click();await p.locator('.dialog button').click()
 await p.locator('#start').click();await p.keyboard.down('w');await p.waitForTimeout(3560)
@@ -85,5 +93,6 @@ for(let [id,name,selector] of [[0,'奶娃','#frog'],[1,'奶龙','#dragon'],[2,'�
 await p.setViewportSize({width:390,height:844});await p.waitForTimeout(400);await p.screenshot({path:'phone.png'})
 await p.locator('#frog').click();await p.locator('#doujie').click()
 assert.equal(await p.locator('#choose .sel').getAttribute('id'),'doujie')
+assert.equal(await p.evaluate(()=>window.roadSounds),0,'Stone impacts must stay silent')
 assert.deepEqual(errors,[])
 }finally{await b.close()}})()
