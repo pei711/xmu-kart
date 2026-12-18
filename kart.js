@@ -78,8 +78,9 @@ export function kart(parent,id,detail=true){
  }
  let shield=orb(p,new T.MeshBasicMaterial({color:0x00e9ff,transparent:true,opacity:.25,depthWrite:false}),0,1,0,1.48,1.346,1.59)
  const frog=id===0,guy=rider(p,id,detail)
- function animate(t,lean,boost,protectedNow,jump,mood=0,wave=0){
- p.position.y=.008*sin(t*13)+jump;p.rotation.z=-lean*.063
+ function animate(t,lean,boost,protectedNow,jump,mood=0,wave=0,distance=0,road){
+ p.position.y=road?jump:.008*sin(t*13)+jump;p.rotation.z=-lean*.063
+ controls.rotation.z=(road?.steer||0)*1.9
  controls.position.z=frog?.075*mood:0
  guy.animate(t,lean,boost,mood,wave)
  for(let f of flame){f.visible=!!boost;f.scale.z=.93+.24*sin(t*48)}

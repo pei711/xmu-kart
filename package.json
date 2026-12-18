@@ -1,10 +1,10 @@
 {
   "name": "xiamen-kart",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "厦园飞车",
   "scripts": {
     "build": "node build.cjs",
-    "test": "node build.cjs && node audit.cjs && node prove.cjs"
+    "test": "node build.cjs && node road-test.cjs && node audit.cjs && node prove.cjs"
   },
   "keywords": [],
   "author": "",

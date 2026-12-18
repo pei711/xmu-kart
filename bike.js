@@ -46,8 +46,9 @@ export function vehicle(parent,id,detail=true,mode=0){
  }
  const pivot=seat+.421
  bar(p,ink,[0,.856,.685],[0,pivot,.566],.041)
- bar(p,metal,[-.429,pivot,.509],[.429,pivot,.509],.032)
- for(let e of [-1,1])bar(p,ink,[e*.22,pivot,.509],[e*.435,pivot,.509],.052)
+ const bars=group(p,0,pivot,.509)
+ bar(bars,metal,[-.429,0,0],[.429,0,0],.032)
+ for(let e of [-1,1])bar(bars,ink,[e*.22,0,0],[e*.435,0,0],.052)
  box(p,ink,0,seat-.036,-.248,electric?.56:.366,.151,electric?.839:.48,.074)
  const label=mat(sign(num,'#14152a',plate,128,96))
  if(electric){
@@ -84,8 +85,8 @@ export function vehicle(parent,id,detail=true,mode=0){
   const knee=orb(p,color,0,0,0,.102),shoe=box(p,id===4?trim:ink,0,0,0,.167,.129,.293,.063)
   const crank=mesh(p,cylinder,metal),pedal=box(p,accent,0,0,0,.15,.049,.129)
   pedal.visible=crank.visible=!electric
-  legs.push(angle=>{
-   const a=angle+(e<0?PI:0),hip=new V(.218*e,seat+.044,-.13)
+  legs.push((angle,lift)=>{
+   const a=angle+(e<0?PI:0),hip=new V(.218*e,seat+.044+lift,-.13)
    const foot=electric?new V(e*.207,.469,.32):new V(e*.246,.527+.154*cos(a),.154*sin(a))
    const delta=foot.clone().sub(hip)
    const reach=Math.sqrt(Math.max(.018,.475**2-delta.lengthSq()*.25))
@@ -96,11 +97,12 @@ export function vehicle(parent,id,detail=true,mode=0){
    join(crank,new V(e*.207,.429,0),pedal.position,.024)
   })
  }
- function animate(t,lean,boost,protectedNow,jump,mood=0,wave=0,distance=0){
+ function animate(t,lean,boost,protectedNow,jump,mood=0,wave=0,distance=0,road){
   p.position.y=jump;p.rotation.z=-lean*.21
   shield.visible=!!protectedNow
   guy.animate(t,lean,boost,mood,wave)
-  for(let pedal of legs)pedal(distance*1.03)
+  bars.rotation.y=(road?.steer||0)*1.7
+  for(let pedal of legs)pedal(distance*1.03,road?.rider||0)
  }
  animate(0,0,false,false,0)
  return {root,p,guy,seat,radius,wheels,animate}

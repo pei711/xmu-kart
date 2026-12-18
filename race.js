@@ -1,8 +1,10 @@
+import {suspension} from './suspension'
 import {T,group,mesh,mat,orb,box,V,PI,tau,cos,sin,atan2,hypot,abs,min,max,mix,clamp,wrap} from './engine'
 import {vehicle} from './bike'
 export const items=['','闪电冲刺','泡泡护盾','追踪水球','落叶陷阱']
 export const fmt=t=>[Math.floor(t/60),Math.floor(t%60),Math.floor(t*100)%100].map(x=>String(x).padStart(2,'0')).join(':').replace(/:(\d\d)$/,'.$1')
 export function race(world,c,track,who,notify,sound,mode=0){
+ c.repave()
  let p=group(world),cars=[],traps=[],shots=[],elapsed=0,count=3,ended=false
  let {at,length:L,width:W,bend,laps}=c
  function delta(x){return wrap(x+L/2,L)-L/2}
@@ -10,8 +12,9 @@ export function race(world,c,track,who,notify,sound,mode=0){
  const [topSpeed,slide,handling]=[[29.6,.66,1.04],[31,.77,.964],[30.3,.715,1],[30.7,.76,.973],[30.1,.706,.99],[29.9,.69,1.022]][who]
  for(let i=0;i<6;i++){
  let id=grid[i],n=[4,2,0,1,3,5][i],model=vehicle(p,id,!i,mode)
- cars.push({id,i,n,model,s:-6-Math.floor(n/2)*5,d:n%2?2:-2,v:0,lateral:0,turn:0,boost:0,drift:0,spin:0,jump:0,shield:0,item:0,stun:0,inv:0,draft:0,bump:0,vib:0,body:0,spring:0,delay:.25+i*.3,pass:0,rank:0,dist:0})
+ cars.push({id,i,n,model,s:-6-Math.floor(n/2)*5,d:n%2?2:-2,v:0,lateral:0,turn:0,boost:0,drift:0,spin:0,jump:0,shield:0,item:0,stun:0,inv:0,draft:0,bump:0,road:suspension(c,model.wheels,mode,!i),delay:.25+i*.3,pass:0,rank:0,dist:0})
  }
+ for(const car of cars)car.road.update(car,0)
  let me=cars[0],prevLap=0,lastLap=0,lapTimes=[]
  function boost(k,time){k.boost=max(k.boost,time);if(!k.i)sound('boost')}
  function hit(k){if(k.inv>0)return;if(k.shield>0){k.shield=0;k.inv=.55;return}
@@ -60,6 +63,13 @@ export function race(world,c,track,who,notify,sound,mode=0){
  turn=steer
  let resistance=-curve*v*v*slide
  let input=steer*(drift?33:23.7)*handling*[1,1.13,1.045][mode]
+ // Short steering reactions from uneven stones. Scooter mass damps
+ // the handlebar while the suspension is loaded.
+ if(!k.jump){
+  if(mode===0)input=input*(1-.09*k.road.load)+k.road.steer*39
+  else if(mode===1)input+=k.road.steer*43
+  else input*=1-.045*k.road.load
+ }
  k.lateral+=(input+clamp(resistance,-33,33)-k.lateral*(drift?2.35:3.75))*dt
  k.lateral=clamp(k.lateral,-10,10)
  if(drift&&(steer||abs(curve)>.008)){
@@ -83,17 +93,6 @@ export function race(world,c,track,who,notify,sound,mode=0){
  else if(throttle||k.boost)k.v+=clamp(vmax-k.v,-19*dt,(k.boost?32:(bot?12:who===4?17:14)*[1,.9,1.17][mode])*dt)
  else k.v=max(0,k.v-dt*9.5)
  if(bot&&elapsed<i*.06)k.v=0
- if(!bot){
- let rough=0
- const wheels=k.model.wheels
- for(let w of wheels)rough+=c.surface(k.s+w.position.z,k.d-w.position.x)/wheels.length
- if(k.jump){k.spring=0;k.vib=0}
- else{
-  k.spring+=((rough-k.body)*(mode?680:490)-k.spring*21)*dt
-  k.body+=k.spring*dt
-  k.vib=mix(k.vib,clamp(rough-k.body,-.056,.056),dt*52)
- }
- }
  k.s+=k.v*dt/clamp(1-curve*k.d,.85,1.16)
  for(let a of track.pads)if(abs(delta(a.s-k.s))<2.18&&abs(a.off-k.d)<1.89&&k.boost<.45){
  boost(k,1.19);if(a.jump)k.jump=.84;if(!bot)notify(a.jump?'腾空加速！':'冲刺！')}
@@ -102,6 +101,7 @@ export function race(world,c,track,who,notify,sound,mode=0){
  if(k.rank==1&&k.item==3)k.item=4
  k.delay=.6+Math.random()*1.76;if(!bot){notify('获得'+items[k.item]);sound('item')}break}
  for(let a of traps)if(a.life>0&&abs(delta(a.s-k.s))<1.33&&abs(k.d-a.d)<1.35&&!k.jump){hit(k);a.life=0}
+ k.road.update(k,dt)
  if(k.s>=L*laps&&!k.finish)k.finish=elapsed
  }
  for(let a of shots){
@@ -122,21 +122,22 @@ export function race(world,c,track,who,notify,sound,mode=0){
  }
  function place(t,dt){
  for(let k of cars){
- let model=k.model,v=at(k.s,k.d),h=0,left=0,front=0
+ let model=k.model,v=at(k.s,k.d),road=k.road
  model.root.visible=!k.i||abs(delta(k.s-me.s))<165
  if(!model.root.visible)continue
- for(let w of model.wheels){
- let x=w.position.x,z=w.position.z,y=c.surface(k.s+z,k.d-x)
- w.userData.road=y;h+=y/model.wheels.length;left+=y*Math.sign(x)/model.wheels.length;front+=y*Math.sign(z)/model.wheels.length}
- if(k.i||count>0){k.body=h;k.vib=0}
  let air=k.jump?sin(k.jump/.84*PI)*1.65:0
- model.root.position.set(v.x,v.y+.022+k.body,v.z)
+ model.root.position.set(v.x,v.y+.022+road.height,v.z)
  model.root.rotation.y=v.angle-k.turn*(k.drift?.51:.17)-tau*k.spin/.66
- model.animate(t+k.i,k.turn,!!k.boost,k.shield,air,ended,0,k.s)
+ model.animate(t+k.i,k.turn,!!k.boost,k.shield,air,ended,0,k.s,road)
  const contact=k.jump?0:1
- model.p.rotation.z+=left*1.33*contact;model.p.rotation.x=-Math.atan(c.grade(k.s))-front*1.43*contact-(k.jump?.16*cos((.84-k.jump)/.84*PI):0)
- model.guy.body.position.y=model.seat+k.vib*(mode?1.98:1.53)
- for(let w of model.wheels){w.position.y=.014+model.radius+contact*(w.userData.road-k.body-left*1.33*w.position.x-front*1.43*w.position.z);w.rotation.x=wrap(k.s/model.radius,tau)}
+ model.p.rotation.z+=road.roll
+ model.p.rotation.x=-Math.atan(c.grade(k.s))+road.pitch-(k.jump?.16*cos((.84-k.jump)/.84*PI):0)
+ model.guy.body.position.y=model.seat+road.rider
+ for(let w of model.wheels){
+  const travel=contact*(w.userData.road-road.height-road.roll*w.position.x+road.pitch*w.position.z)
+  w.position.y=.014+model.radius+travel
+  w.rotation.x=wrap(k.s/model.radius,tau)
+ }
  }}
  return {p,me,cars,advance,place,use:()=>use(me),lapTimes,get elapsed(){return elapsed},get count(){return count},get ended(){return ended}}
 }

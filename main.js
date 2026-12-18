@@ -94,9 +94,9 @@ function chase(dt){
  let f=portrait?76:([60,55,69][view]+k.v*.155+(k.boost?6:0))
  cam.fov=mix(cam.fov,f,min(1,dt*6));cam.updateProjectionMatrix()
  const rise=mode&&view!==2?.47:0
- cam.position.set(a.x,a.y+height+rise+k.vib*(view===2?1.1:.69)+Math.max(0,k.model.p.position.y)*.42,a.z)
+ cam.position.set(a.x,a.y+height+rise+k.road.shake*(view===2?1:.68)+Math.max(0,k.model.p.position.y)*.42,a.z)
  cam.lookAt(target.x,target.y+rise+(view===2?.84:.97)+Math.max(0,k.model.p.position.y)*.22,target.z)
- cam.rotateZ(-k.turn*.028+k.model.p.rotation.z*.059)
+ cam.rotateZ(-k.turn*.028+k.model.p.rotation.z*.059+k.road.roll*.14)
 }
 function notify(str){text=str;messageTime=1.25}
 function hud(){
@@ -113,7 +113,7 @@ function hud(){
   const site=['凌云路','凌云山弯','思源谷水库','厦大花圃','凌云隧道','山脚回程'][[165,470,731,933,1056].filter(d=>s>d).length]
   $('site').textContent=site+' · '+Math.round(c.elevation(s))+' m '+(c.grade(s)>.016?'↑':c.grade(s)<-.016?'↓':'')
  }
- mini('map',true);motor(k.v,k.boost,k.vib,k.jump?0:c.joint,mode)
+ mini('map',true);motor(k.v,k.boost,k.road,mode)
  let w=innerWidth,h=innerHeight;fx.clearRect(0,0,w,h)
  if(k.boost){
  fx.lineWidth=2;fx.strokeStyle='#fffacd99';fx.beginPath()
